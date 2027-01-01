@@ -960,46 +960,70 @@ function Pricing() {
   );
 }
 
+
 function Contact() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState("");
+  const [statusType, setStatusType] = useState("");
 
   const sendEnquiry = async (event) => {
     event.preventDefault();
 
+    if (loading) return;
+
     const form = event.currentTarget;
     const formData = new FormData(form);
 
+    const name = formData.get("name").trim();
+    const email = formData.get("email").trim();
+    const businessName = formData.get("business_name").trim();
+    const service = formData.get("service");
+    const message = formData.get("message").trim();
+
+    if (!name || !email || !service || !message) {
+      setStatusType("error");
+      setStatus("Please fill in all required fields.");
+      return;
+    }
+
+    if (message.length < 10) {
+      setStatusType("error");
+      setStatus("Please provide at least 10 characters in project details.");
+      return;
+    }
+
     setLoading(true);
     setStatus("");
+    setStatusType("");
 
     try {
       const result = await emailjs.send(
         "service_4e475sc",
         "template_oo7cfsf",
         {
-          name: formData.get("name"),
-          email: formData.get("email"),
-          business_name: formData.get("business_name"),
-          service: formData.get("service"),
-          message: formData.get("message"),
+          name,
+          email,
+          business_name: businessName || "Not provided",
+          service,
+          message,
         },
         "ejy_d9rmgQdlXnN_h"
       );
 
       console.log("EmailJS success:", result);
 
-      setStatus("Your enquiry has been sent successfully!");
+      setStatusType("success");
+      setStatus("Your enquiry has been submitted successfully! We will review your requirements.");
       form.reset();
-    } catch (error) {
-      console.error("Email error details:", {
-        status: error.status,
-        text: error.text,
-      });
 
+    } catch (error) {
+      console.error("EmailJS error:", error);
+
+      setStatusType("error");
       setStatus(
-        "Unable to send your enquiry. Please check your details and try again."
+        "Unable to submit your enquiry right now. Please try again later."
       );
+
     } finally {
       setLoading(false);
     }
@@ -1023,41 +1047,52 @@ function Contact() {
       <form className="contact-form" onSubmit={sendEnquiry}>
         <div className="form-row">
           <div className="form-group">
-            <label>Your Name</label>
+            <label htmlFor="customer-name">Your Name *</label>
             <input
+              id="customer-name"
               name="name"
               type="text"
               placeholder="Enter your name"
+              maxLength={80}
+              autoComplete="name"
               required
             />
           </div>
 
           <div className="form-group">
-            <label>Email Address</label>
+            <label htmlFor="customer-email">Email Address *</label>
             <input
+              id="customer-email"
               name="email"
               type="email"
               placeholder="Enter your email"
+              maxLength={120}
+              autoComplete="email"
               required
             />
           </div>
         </div>
 
         <div className="form-group">
-          <label>Business Name</label>
+          <label htmlFor="business-name">Business Name</label>
           <input
+            id="business-name"
             name="business_name"
             type="text"
             placeholder="Your business name"
+            maxLength={100}
           />
         </div>
 
         <div className="form-group">
-          <label>Service Required</label>
-          <select name="service" required defaultValue="">
-            <option value="" disabled>
-              Select a service
-            </option>
+          <label htmlFor="required-service">Service Required *</label>
+          <select
+            id="required-service"
+            name="service"
+            required
+            defaultValue=""
+          >
+            <option value="" disabled>Select a service</option>
             <option>Business Website</option>
             <option>Portfolio Website</option>
             <option>Landing Page</option>
@@ -1067,11 +1102,14 @@ function Contact() {
         </div>
 
         <div className="form-group">
-          <label>Project Details</label>
+          <label htmlFor="project-message">Project Details *</label>
           <textarea
+            id="project-message"
             name="message"
             rows="5"
             placeholder="Tell us about your website requirements..."
+            minLength={10}
+            maxLength={2000}
             required
           />
         </div>
@@ -1084,7 +1122,15 @@ function Contact() {
           {loading ? "Sending..." : "Submit Enquiry →"}
         </button>
 
-        {status && <p role="status">{status}</p>}
+        {status && (
+          <p
+            role="status"
+            aria-live="polite"
+            className={`enquiry-status ${statusType}`}
+          >
+            {status}
+          </p>
+        )}
       </form>
     </section>
   );
