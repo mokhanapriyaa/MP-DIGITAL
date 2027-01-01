@@ -1,8 +1,7 @@
-
-import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router-dom";
 import "./App.css";
 import emailjs from "@emailjs/browser";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const links = [
   { name: "Home", path: "/" },
@@ -12,6 +11,82 @@ const links = [
   { name: "Pricing", path: "/pricing" },
   { name: "Contact", path: "/contact" },
 ];
+
+function PageSEO() {
+  const location = useLocation();
+
+  const seoPages = {
+    "/": {
+      title: "MP DIGITAL | Website Design & Development",
+      description: "MP DIGITAL creates modern, responsive business websites, portfolio websites, landing pages and custom website solutions."
+    },
+    "/about": {
+      title: "About MP DIGITAL | Website Designers",
+      description: "Learn about MP DIGITAL, our creative approach, mission and vision for modern website design and development."
+    },
+    "/services": {
+      title: "Website Design Services | MP DIGITAL",
+      description: "Explore business website design, portfolio websites, landing pages, website redesign and maintenance services."
+    },
+    "/portfolio": {
+      title: "Website Design Portfolio | MP DIGITAL",
+      description: "Explore MP DIGITAL website projects and creative website design concepts."
+    },
+    "/pricing": {
+      title: "Website Design Pricing | MP DIGITAL",
+      description: "Explore MP DIGITAL website packages for business websites, personal portfolios and custom website projects."
+    },
+    "/contact": {
+      title: "Contact MP DIGITAL | Start Your Website Project",
+      description: "Contact MP DIGITAL to discuss your business website, portfolio website or custom web development requirements."
+    }
+  };
+
+  useEffect(() => {
+    const page = seoPages[location.pathname] || seoPages["/"];
+
+    document.title = page.title;
+
+    function updateMeta(attribute, key, content) {
+      let tag = document.head.querySelector(
+        `meta[${attribute}="${key}"]`
+      );
+
+      if (!tag) {
+        tag = document.createElement("meta");
+        tag.setAttribute(attribute, key);
+        document.head.appendChild(tag);
+      }
+
+      tag.setAttribute("content", content);
+    }
+
+    updateMeta("name", "description", page.description);
+    updateMeta("property", "og:title", page.title);
+    updateMeta("property", "og:description", page.description);
+    updateMeta("property", "og:url",
+      `https://mp-digital-nine.vercel.app${location.pathname}`
+    );
+    updateMeta("name", "twitter:title", page.title);
+    updateMeta("name", "twitter:description", page.description);
+
+    let canonical = document.querySelector(
+      'link[rel="canonical"]'
+    );
+
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+
+    canonical.href =
+      `https://mp-digital-nine.vercel.app${location.pathname}`;
+
+  }, [location.pathname]);
+
+  return null;
+}
 
 function Layout() {
   return (
@@ -1004,6 +1079,7 @@ function Contact() {
 export default function App() {
   return (
     <BrowserRouter>
+      <PageSEO />
       <Layout />
     </BrowserRouter>
   );
