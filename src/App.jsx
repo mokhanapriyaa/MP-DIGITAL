@@ -64,9 +64,23 @@ function PageSEO() {
     updateMeta("name", "description", page.description);
     updateMeta("property", "og:title", page.title);
     updateMeta("property", "og:description", page.description);
-    updateMeta("property", "og:url",
-      `https://mp-digital-nine.vercel.app${location.pathname}`
-    );
+    updateMeta(
+  "property",
+  "og:image",
+  "https://mp-digital-nine.vercel.app/mp-digital-og.png"
+);
+
+updateMeta(
+  "name",
+  "twitter:card",
+  "summary_large_image"
+);
+
+updateMeta(
+  "name",
+  "twitter:image",
+  "https://mp-digital-nine.vercel.app/mp-digital-og.png"
+);
     updateMeta("name", "twitter:title", page.title);
     updateMeta("name", "twitter:description", page.description);
 
