@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router
 import "./App.css";
 import emailjs from "@emailjs/browser";
 import { useEffect, useState } from "react";
+import { supabase } from "./supabaseClient";
 
 const links = [
   { name: "Home", path: "/" },
@@ -996,37 +997,66 @@ function Contact() {
     setStatus("");
     setStatusType("");
 
-    try {
-      const result = await emailjs.send(
-        "service_4e475sc",
-        "template_oo7cfsf",
-        {
-          name,
-          email,
-          business_name: businessName || "Not provided",
-          service,
-          message,
-        },
-        "ejy_d9rmgQdlXnN_h"
-      );
+    
+try {
+  // Save customer enquiry in Supabase
+  const { error: databaseError } = await supabase
+    .from("enquiries")
+    .insert([
+      {
+        name,
+        email,
+        business_name: businessName || "Not provided",
+        service,
+        message,
+      },
+    ]);
 
-      console.log("EmailJS success:", result);
+  if (databaseError) {
+    throw databaseError;
+  }
 
-      setStatusType("success");
-      setStatus("Your enquiry has been submitted successfully! We will review your requirements.");
-      form.reset();
+  // Send email notification through EmailJS
+  let emailSent = true;
 
-    } catch (error) {
-      console.error("EmailJS error:", error);
+  try {
+    await emailjs.send(
+      "service_4e475sc",
+      "template_oo7cfsf",
+      {
+        name,
+        email,
+        business_name: businessName || "Not provided",
+        service,
+        message,
+      },
+      "ejy_d9rmgQdlXnN_h"
+    );
+  } catch (emailError) {
+    emailSent = false;
+    console.error("EmailJS error:", emailError);
+  }
 
-      setStatusType("error");
-      setStatus(
-        "Unable to submit your enquiry right now. Please try again later."
-      );
+  setStatusType("success");
 
-    } finally {
-      setLoading(false);
-    }
+  setStatus(
+    emailSent
+      ? "Your enquiry has been submitted successfully!"
+      : "Your enquiry has been saved successfully. Email notification could not be sent."
+  );
+
+  form.reset();
+
+} catch (error) {
+  console.error("Supabase error:", error);
+
+  setStatusType("error");
+  setStatus(
+    "Unable to save your enquiry. Please try again later."
+  );
+} finally {
+  setLoading(false);
+}
   };
 
   return (
